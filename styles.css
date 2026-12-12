@@ -691,3 +691,28 @@ input.blank {
 .q-heading {
   margin-top: 1.15rem;
 }
+
+/* —— December gathering —— */
+.wide-input { max-width: 100%; }
+.flow-list { margin: 0.6rem 0 0; padding-left: 1.2rem; color: var(--brown-soft); }
+.flow-list li { margin: 0.15rem 0; }
+.pray-row {
+  margin-top: 0.85rem;
+  padding-top: 0.7rem;
+  border-top: 1px solid rgba(91, 124, 106, 0.16);
+}
+.past-record {
+  background: transparent;
+  border: 1px dashed rgba(91, 124, 106, 0.35);
+  border-radius: var(--radius);
+  padding: 1rem 1.15rem 1.05rem;
+  color: var(--brown-soft);
+}
+.past-record h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1rem;
+  color: var(--brown);
+}
+.past-record p { margin: 0 0 0.4rem; font-size: 0.9rem; }
+.past-record ul { margin: 0; padding-left: 1.15rem; }
+.past-record li { margin: 0.15rem 0; font-size: 0.92rem; }
