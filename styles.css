@@ -716,3 +716,5 @@ input.blank {
 .past-record p { margin: 0 0 0.4rem; font-size: 0.9rem; }
 .past-record ul { margin: 0; padding-left: 1.15rem; }
 .past-record li { margin: 0.15rem 0; font-size: 0.92rem; }
+
+#btn-copy { margin-top: 0.4rem; }

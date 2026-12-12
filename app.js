@@ -107,6 +107,103 @@
     showToast("已清除");
   }
 
+
+  var COPY_FIELDS = [
+    ["open-word", "一個詞形容最近的自己"],
+    ["open-note", "一句感恩，或一句困難"],
+    ["share-now", "我的近況"],
+    ["y2026-1", "回望 2026"],
+    ["y2026-2", "同行的人"],
+    ["y2026-3", "慢慢明白的一句"],
+    ["y2026-4", "用一個詞形容 2026"],
+    ["y2026-5", "後來才看見的小事"],
+    ["hope-god", "展望｜與神同行"],
+    ["hope-work", "展望｜工作"],
+    ["hope-family", "展望｜家庭"],
+    ["hope-people", "展望｜身邊的人"],
+    ["hope-body", "展望｜身心"],
+    ["hope-church", "展望｜教會生活"],
+    ["hope-other", "展望｜其他範疇"],
+    ["song-note", "詩歌中想記下的一句"],
+    ["prayer-self", "我自己的代禱事項"]
+  ];
+
+  function fieldByKey(key) {
+    return document.querySelector('[data-key="' + key + '"]');
+  }
+
+  function buildShareText() {
+    var lines = ["12月12日｜同行與建立關係", ""];
+    var any = false;
+    COPY_FIELDS.forEach(function (pair) {
+      var el = fieldByKey(pair[0]);
+      if (!el) return;
+      var value = (el.value || "").trim();
+      if (!value) return;
+      any = true;
+      lines.push(pair[1] + "：");
+      lines.push(value);
+      lines.push("");
+    });
+    var prayLines = [];
+    for (var i = 1; i <= 5; i++) {
+      var nameEl = fieldByKey("pray-name-" + i);
+      var itemEl = fieldByKey("pray-item-" + i);
+      var name = nameEl ? (nameEl.value || "").trim() : "";
+      var item = itemEl ? (itemEl.value || "").trim() : "";
+      if (!name && !item) continue;
+      prayLines.push((name || "組員") + (item ? "：" + item : ""));
+    }
+    if (prayLines.length) {
+      any = true;
+      lines.push("為組員代禱：");
+      prayLines.forEach(function (line) { lines.push(line); });
+      lines.push("");
+    }
+    var other = fieldByKey("prayer-other");
+    var otherVal = other ? (other.value || "").trim() : "";
+    if (otherVal) {
+      any = true;
+      lines.push("其他記念：");
+      lines.push(otherVal);
+      lines.push("");
+    }
+    if (!any) return "";
+    return lines.join("\n").trim();
+  }
+
+  function fallbackCopy(text) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.left = "-9999px";
+    document.body.appendChild(area);
+    area.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+    document.body.removeChild(area);
+    return ok;
+  }
+
+  function copyShareText() {
+    var text = buildShareText();
+    if (!text) {
+      showToast("還沒有寫下內容");
+      return;
+    }
+    function done(ok) {
+      showToast(ok ? "已複製，可以貼到 WhatsApp" : "複製失敗，請直接選取文字");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }).catch(function () {
+        done(fallbackCopy(text));
+      });
+    } else {
+      done(fallbackCopy(text));
+    }
+  }
+
   function debounce(fn, wait) {
     var timer;
     return function () {
@@ -125,6 +222,8 @@
     var clearBtn = $("btn-clear");
     if (saveBtn) saveBtn.addEventListener("click", saveAnswers);
     if (clearBtn) clearBtn.addEventListener("click", clearAnswers);
+    var copyBtn = $("btn-copy");
+    if (copyBtn) copyBtn.addEventListener("click", copyShareText);
 
     fieldEls().forEach(function (el) {
       el.addEventListener("input", autoSave);
